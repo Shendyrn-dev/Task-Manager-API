@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 class TaskCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=500)
 
     @field_validator('title')
     @classmethod
@@ -15,8 +15,8 @@ class TaskCreate(BaseModel):
         return value
 
 class TaskUpdate(BaseModel):
-    title: str | None = None
-    description: str | None = None
+    title: str | None = Field(default=None, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
     completed: bool | None = None
 
     @field_validator('title')
@@ -33,7 +33,7 @@ class TaskUpdate(BaseModel):
 class TaskResponse(BaseModel):
     id: int
     title: str
-    description: str | None 
+    description: str | None = Field(default=None, max_length=500)
     completed: bool
 
     model_config = ConfigDict(
