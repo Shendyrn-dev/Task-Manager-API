@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from urllib import response
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -59,7 +60,7 @@ def test_create_task(client):
         json={"title": "Test Task", "description": "This is a test task"}
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 201
     task_id = response.json()["id"]
     assert response.json()["title"] == "Test Task"
 
@@ -84,7 +85,8 @@ def test_create_task(client):
 
     #DELETE
     response = client.delete(f"/tasks/{task_id}")
-    assert response.status_code == 200
+    assert response.status_code == 204
+    assert response.content == b''
 
     #VERTIFY DELETION
     response = client.get(f"/tasks/{task_id}")
@@ -98,5 +100,53 @@ def  test_invalid_task(client):
     response = client.post(
         '/tasks',
         json={"title": "", "description": "This is a test task"}
+    )
+    assert response.status_code == 422
+
+def test_update_task_empty_payload(client):
+    #CREATE TASK
+    response = client.post(
+        "/tasks",
+        json={
+            "title": "Test Task",
+            "description": "testing empty update"
+        }
+    )
+
+    task_id = response.json()["id"]
+
+    #UPDATE WITH EMPTY DATA
+    response = client.put(
+        f"/tasks/{task_id}",
+        json={}
+    )
+    assert response.status_code == 422
+
+def test_create_task_with_whitespace_title(client):
+    response = client.post(
+        '/tasks',
+        json={"title": "   ", 
+              "description": "This is a test task"
+        }
+    )
+
+    assert response.status_code == 422
+
+def test_create_task_title_too_long(client):
+    response = client.post(
+        '/tasks',
+        json={"title": "a" * 101,
+                "description": "Testing long title"
+            }
+    )
+
+    assert response.status_code == 422
+
+
+def test_invalid_task(client):
+    response = client.post(
+        '/tasks',
+        json={"title": "", 
+              "description": "This is a test task"}
     )
     assert response.status_code == 422

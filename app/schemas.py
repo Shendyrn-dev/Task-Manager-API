@@ -1,13 +1,34 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 class TaskCreate(BaseModel):
-    title: str = Field(min_length=1)
+    title: str = Field(min_length=1, max_length=100)
     description: str | None = None
+
+    @field_validator('title')
+    @classmethod
+    def validate_title(cls, value):
+        value =value.strip()
+
+        if not value:
+            raise ValueError('Title must not be empty')
+        
+        return value
 
 class TaskUpdate(BaseModel):
     title: str | None = None
     description: str | None = None
     completed: bool | None = None
+
+    @field_validator('title')
+    @classmethod
+    def validate_title(cls, value):
+        if value is not None:
+            value = value.strip()
+
+            if not value:
+                raise ValueError('Title must not be empty')
+            
+        return value
 
 class TaskResponse(BaseModel):
     id: int
