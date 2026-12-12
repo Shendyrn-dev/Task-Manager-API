@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ConfigDict
 
 class TaskCreate(BaseModel):
-    title: str
+    title: str = Field(min_length=1)
     description: str | None = None
 
 class TaskUpdate(BaseModel):
@@ -12,9 +12,10 @@ class TaskUpdate(BaseModel):
 class TaskResponse(BaseModel):
     id: int
     title: str
-    description: str | None = None
+    description: str | None 
     completed: bool
 
-    model_config = {"from_attributes": True}
+    model_config = ConfigDict(
+        from_attributes=True)
     
     
