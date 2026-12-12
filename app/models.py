@@ -4,7 +4,7 @@ from .database import Base
 class Task(Base):
     __tablename__ = "tasks"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=False)
     title = Column(String, nullable=True)
     description = Column(String, nullable=True)
     completed = Column(Boolean, default=False)
