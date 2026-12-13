@@ -278,3 +278,24 @@ def test_update_task_with_whitespace_title(client):
     )
 
     assert response.status_code == 422
+
+def test_update_task_title_null(client):
+    create_response = client.post(
+        "/tasks",
+        json={"title": "Original task"}
+    )
+
+    task_id = create_response.json()["id"]
+
+    response = client.put(
+        f"/tasks/{task_id}",
+        json={"title": None}
+    )
+
+    assert response.status_code == 422
+
+def test_delete_task_not_found(client):
+    response = client.delete("/tasks/99999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Task not found"

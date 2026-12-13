@@ -14,23 +14,26 @@ class TaskCreate(BaseModel):
         
         return value
 
+
 class TaskUpdate(BaseModel):
     title: str | None = Field(default=None, max_length=100)
     description: str | None = Field(default=None, max_length=500)
     completed: bool | None = None
 
-    @field_validator('title')
+    @field_validator("title")
     @classmethod
     def validate_title(cls, value):
-        if value is not None:
-            value = value.strip()
+        if value is None:
+            raise ValueError("Title must not be null")
 
-            if not value:
-                raise ValueError('Title must not be empty')
-            
+        value = value.strip()
+
+        if not value:
+            raise ValueError("Title must not be empty")
+
         return value
 
-class TaskResponse(BaseModel):
+class TaskResponse(BaseModel):             
     id: int
     title: str
     description: str | None = Field(default=None, max_length=500)
@@ -39,4 +42,4 @@ class TaskResponse(BaseModel):
     model_config = ConfigDict(
         from_attributes=True)
     
-    
+
