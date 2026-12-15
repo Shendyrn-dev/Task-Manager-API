@@ -24,13 +24,21 @@ class TaskUpdate(BaseModel):
     @classmethod
     def validate_title(cls, value):
         if value is None:
-            raise ValueError("Title must not be null")
-
+            raise ValueError("Title must not be empty")
+        
         value = value.strip()
 
         if not value:
             raise ValueError("Title must not be empty")
 
+        return value
+
+    @field_validator("completed")
+    @classmethod
+    def validate_completed(cls, value):
+        if value is None:
+            raise ValueError("Completed must not be empty")
+        
         return value
 
 class TaskResponse(BaseModel):             

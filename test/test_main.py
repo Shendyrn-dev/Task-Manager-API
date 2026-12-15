@@ -1,6 +1,7 @@
 
 import sys
 from pathlib import Path
+from urllib import response
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -123,7 +124,7 @@ def test_update_task(client):
 
     task_id = create_response.json()["id"]
 
-    response = client.put(
+    response = client.patch(
         f"/tasks/{task_id}",
         json={
             "title": "Updated Task",
@@ -195,7 +196,7 @@ def test_update_task_empty_payload(client):
 
     task_id = create_response.json()["id"]
 
-    response = client.put(
+    response = client.patch(
         f"/tasks/{task_id}",
         json={}
     )
@@ -231,7 +232,7 @@ def test_update_task_title_too_long(client):
 
     task_id = create_response.json()["id"]
 
-    response = client.put(
+    response = client.patch(
         f"/tasks/{task_id}",
         json={"title": "a" * 101}
     )
@@ -247,7 +248,7 @@ def test_update_task_description_too_long(client):
 
     task_id = create_response.json()["id"]
 
-    response = client.put(
+    response = client.patch(
         f"/tasks/{task_id}",
         json={"description": "a" * 501}
     )
@@ -272,7 +273,7 @@ def test_update_task_with_whitespace_title(client):
 
     task_id = create_response.json()["id"]
 
-    response = client.put(
+    response = client.patch(
         f"/tasks/{task_id}",
         json={"title": "   "}
     )
@@ -287,7 +288,7 @@ def test_update_task_title_null(client):
 
     task_id = create_response.json()["id"]
 
-    response = client.put(
+    response = client.patch(
         f"/tasks/{task_id}",
         json={"title": None}
     )
@@ -299,3 +300,60 @@ def test_delete_task_not_found(client):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Task not found"
+
+# 17. UPDATE COMPLETED NULL
+def test_update_task_completed_null(client):
+    create_response = client.post(
+        "/tasks",
+        json={"title": "Original task"}
+    )
+
+    task_id = create_response.json()["id"]
+
+    response = client.patch(
+        f"/tasks/{task_id}",
+        json={"completed": None}
+    )
+
+    assert response.status_code == 422
+
+# 18. UPDATE TASK COMPLETED FALSE
+def test_update_task_completed_false(client):
+    create_response = client.post(
+        "/tasks",
+        json={"title": "Original task"}
+    )
+
+    task_id = create_response.json()["id"]
+
+    response = client.patch(
+        f"/tasks/{task_id}",
+        json={"completed": False}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["completed"] is False
+
+# 19. PARTIAL UPDATE PRESERVES OTHER FIELDS
+def test_partial_update_preserves_other_fields(client):
+    create_response = client.post(
+        "/tasks",
+        json={"title": "Original task", "description": "Original description"}
+    )
+
+    task_id = create_response.json()["id"]
+
+    client.patch(
+        f"/tasks/{task_id}",
+        json={"completed": True}
+    )
+
+    response = client.patch(
+        f"/tasks/{task_id}",
+        json={"title": "Updated task"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["completed"] is True
+    assert response.json()["title"] == "Updated task"
+    assert response.json()["description"] == "Original description"
