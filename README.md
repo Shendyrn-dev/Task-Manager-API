@@ -2,6 +2,14 @@
 
 A RESTful API for managing tasks, built with Python, FastAPI, PostgreSQL, and Docker.
 
+## Live Demo
+
+- **API Base URL:** https://task-manager-api.ethiodeploy.app/
+- **Swagger UI:** https://task-manager-api.ethiodeploy.app/docs
+- **ReDoc:** https://task-manager-api.ethiodeploy.app/redoc
+
+The application is deployed on EthioDeploy and uses Neon PostgreSQL as its production database.
+
 ## Features
 
 - Create a new task
@@ -13,6 +21,7 @@ A RESTful API for managing tasks, built with Python, FastAPI, PostgreSQL, and Do
 - Database migrations using Alembic
 - Automated testing using Pytest
 - Containerized application using Docker Compose
+- Cloud deployment with PostgreSQL database
 
 ## Tech Stack
 
@@ -21,11 +30,13 @@ A RESTful API for managing tasks, built with Python, FastAPI, PostgreSQL, and Do
 | Python | Programming language |
 | FastAPI | Backend framework |
 | PostgreSQL | Relational database |
+| Neon | Managed cloud PostgreSQL |
 | SQLAlchemy | ORM |
 | Alembic | Database migrations |
 | Pydantic | Data validation |
 | Pytest | Automated testing |
 | Docker | Containerization |
+| EthioDeploy | Application hosting |
 
 ## Project Structure
 
@@ -93,11 +104,16 @@ docker compose exec api alembic upgrade head
 
 ## API Documentation
 
-Once the application is running, access:
+Once the application is running locally, access:
 
 - Swagger UI: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
 - Root endpoint: http://localhost:8000/
+
+For the deployed application:
+
+- Swagger UI: https://task-manager-api.ethiodeploy.app/docs
+- ReDoc: https://task-manager-api.ethiodeploy.app/redoc
 
 ## API Endpoints
 
@@ -106,9 +122,32 @@ Once the application is running, access:
 | GET | `/` | Check API status |
 | POST | `/tasks/` | Create a task |
 | GET | `/tasks/` | Retrieve all tasks |
-| GET | `/tasks/{task_id}` | Retrieve a task |
+| GET | `/tasks/{task_id}` | Retrieve a task by ID |
 | PATCH | `/tasks/{task_id}` | Update a task |
 | DELETE | `/tasks/{task_id}` | Delete a task |
+
+## Example Request
+
+Create a task using `POST /tasks/`:
+
+```json
+{
+  "title": "Learn FastAPI",
+  "description": "Build a REST API",
+  "completed": false
+}
+```
+
+Example response:
+
+```json
+{
+  "id": 1,
+  "title": "Learn FastAPI",
+  "description": "Build a REST API",
+  "completed": false
+}
+```
 
 ## Running Tests
 
@@ -117,6 +156,8 @@ Run automated tests inside the API container:
 ```bash
 docker compose exec api pytest -v
 ```
+
+**Test results:** 21 tests passed.
 
 ## Database Migrations
 
@@ -129,4 +170,25 @@ docker compose exec api alembic upgrade head
 Check current migration:
 
 ```bash
-docker compose exec api
+docker compose exec api alembic current
+```
+
+View available migration revisions:
+
+```bash
+docker compose exec api alembic history
+```
+
+## Deployment
+
+The application is deployed using:
+
+- **Hosting:** EthioDeploy
+- **Database:** Neon PostgreSQL
+- **Containerization:** Docker
+
+The production `DATABASE_URL` is configured through the EthioDeploy environment variables. Database credentials are not stored in the GitHub repository.
+
+## License
+
+This project is developed for learning purposes and as a backend development portfolio project.
